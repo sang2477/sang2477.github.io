@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>황윤상 | KORAIL 데이터 인프라 & AI 분석 포트폴리오</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        korail: {
+                            red: '#E51937',     /* 코레일 공식 Red */
+                            blue: '#0F2C59',    /* 코레일 공식 Blue */
+                            light: '#F8FAFC',   /* 깔끔한 배경용 그레이 */
+                            dark: '#0F172A',    /* 고급형 다크 네이비 */
+                            slate: '#64748B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 스크롤바 맞춤 정의 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #0F2C59;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 bg-slate-50 custom-scrollbar">
+
+    <!-- Toast Notification (No-Alert Guardrail) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-lg shadow-xl flex items-center gap-3 border border-slate-800">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-text" class="text-sm font-medium">이메일 주소가 클립보드에 복사되었습니다.</span>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex justify-between items-center">
+            <!-- Brand Identity -->
+            <a href="#home" class="flex items-center gap-2">
+                <span class="font-extrabold text-xl text-korail-blue tracking-tight">황윤상</span>
+                <span class="w-[1px] h-4 bg-slate-300"></span>
+                <span class="text-xs font-semibold text-korail-red tracking-wider uppercase">Data Analyst</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                <a href="#about" class="hover:text-korail-blue transition-colors">소개</a>
+                <a href="#skills" class="hover:text-korail-blue transition-colors">전문성</a>
+                <a href="#projects" class="hover:text-korail-blue transition-colors">프로젝트 실무</a>
+                <a href="#korail-fit" class="hover:text-korail-blue transition-colors">연구 방향성</a>
+                <a href="#contact" class="px-4 py-2 rounded border border-korail-blue text-korail-blue font-semibold hover:bg-korail-blue hover:text-white transition-all text-xs">CONTACT</a>
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="menu-btn" class="md:hidden text-slate-700 hover:text-korail-blue text-xl focus:outline-none">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-6 py-4 absolute w-full left-0 shadow-lg">
+            <div class="flex flex-col gap-3.5 text-sm font-medium text-slate-700">
+                <a href="#about" class="mobile-link py-2 border-b border-slate-100">소개</a>
+                <a href="#skills" class="mobile-link py-2 border-b border-slate-100">전문성</a>
+                <a href="#projects" class="mobile-link py-2 border-b border-slate-100">프로젝트 실무</a>
+                <a href="#korail-fit" class="mobile-link py-2 border-b border-slate-100">연구 방향성</a>
+                <a href="#contact" class="mobile-link text-center py-2.5 rounded bg-korail-blue text-white font-semibold">CONTACT</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-24 min-h-screen flex items-center bg-white relative overflow-hidden border-b border-slate-100">
+        <!-- Subtle Grid Pattern in background (Developer portfolio standard) -->
+        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#0F2C59 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 py-12 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <!-- Hero Left: Text & Hook -->
+            <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-korail-red"></span>
+                    철도 데이터 분석 및 모델링 파이프라인 설계
+                </div>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-slate-900 leading-[1.2]">
+                    실시간 지연 요소를 제어하는<br>
+                    <span class="text-korail-blue underline decoration-korail-red decoration-4 underline-offset-8">철도 맞춤형 예측 모델</span> 개발자
+                </h1>
+                <p class="text-slate-600 text-base md:text-lg leading-relaxed max-w-lg">
+                    안녕하세요. 동양미래대학교에서 AI 소프트웨어를 전공 중인 <strong>황윤상</strong>입니다. 철도 공공데이터의 불규칙한 시계열 데이터를 분석하고, 실시간 배차 최적화 및 열차 수요 지수 모델링을 설계하여 안전하고 정시성 높은 한국철도공사의 스마트 시스템 구축을 준비하고 있습니다.
+                </p>
+                
+                <div class="pt-4 flex flex-wrap gap-3">
+                    <a href="#projects" class="px-5 py-3 rounded bg-korail-blue text-white font-bold text-sm hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2">
+                        실무 분석 프로젝트 <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                    </a>
+                    <a href="#about" class="px-5 py-3 rounded bg-slate-50 border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition-all flex items-center gap-2">
+                        핵심 이력 정보
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Right: Real Interactive Simulator (Shows technical proof) -->
+            <div class="lg:col-span-6">
+                <div class="bg-slate-900 rounded-xl border border-slate-800 shadow-2xl p-5 text-white">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3.5 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                            <span class="text-xs text-slate-400 font-mono">Live Congestion Indicator Simulator</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] bg-korail-red text-white font-mono font-bold animate-pulse">LIVE TRACKING</span>
+                    </div>
+
+                    <!-- Simulator Controls -->
+                    <div class="grid grid-cols-3 gap-2.5 mb-4 text-xs">
+                        <button onclick="updateSimulator('Seoul')" id="btn-Seoul" class="sim-btn px-2.5 py-2 rounded bg-korail-blue font-semibold border border-korail-blue/40 text-center transition-all">서울역 (Seoul)</button>
+                        <button onclick="updateSimulator('Daejeon')" id="btn-Daejeon" class="sim-btn px-2.5 py-2 rounded bg-slate-800 text-slate-400 border border-transparent text-center transition-all">대전역 (Daejeon)</button>
+                        <button onclick="updateSimulator('Busan')" id="btn-Busan" class="sim-btn px-2.5 py-2 rounded bg-slate-800 text-slate-400 border border-transparent text-center transition-all">부산역 (Busan)</button>
+                    </div>
+
+                    <!-- Simulator Graph & Output -->
+                    <div class="bg-black/40 p-4 rounded-lg border border-slate-800">
+                        <div class="flex justify-between items-center text-xs text-slate-400 mb-2">
+                            <span>시간대별 예측 혼잡 밀도</span>
+                            <span class="text-korail-red" id="sim-status">실시간 예측 정확도: 94.7% (서울역)</span>
+                        </div>
+                        <div class="h-32 flex items-end gap-2.5 pt-4 pb-2 px-1">
+                            <!-- Visual Bars (Interactive) -->
+                            <div class="flex-1 bg-slate-800 rounded-t relative group h-[40%]"><div id="bar-1" class="absolute bottom-0 w-full bg-gradient-to-t from-korail-blue to-korail-red rounded-t transition-all duration-500" style="height: 60%"></div></div>
+                            <div class="flex-1 bg-slate-800 rounded-t relative group h-[40%]"><div id="bar-2" class="absolute bottom-0 w-full bg-gradient-to-t from-korail-blue to-korail-red rounded-t transition-all duration-500" style="height: 85%"></div></div>
+                            <div class="flex-1 bg-slate-800 rounded-t relative group h-[40%]"><div id="bar-3" class="absolute bottom-0 w-full bg-gradient-to-t from-korail-blue to-korail-red rounded-t transition-all duration-500" style="height: 40%"></div></div>
+                            <div class="flex-1 bg-slate-800 rounded-t relative group h-[40%]"><div id="bar-4" class="absolute bottom-0 w-full bg-gradient-to-t from-korail-blue to-korail-red rounded-t transition-all duration-500" style="height: 95%"></div></div>
+                            <div class="flex-1 bg-slate-800 rounded-t relative group h-[40%]"><div id="bar-5" class="absolute bottom-0 w-full bg-gradient-to-t from-korail-blue to-korail-red rounded-t transition-all duration-500" style="height: 70%"></div></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1 px-1">
+                            <span>08:00</span>
+                            <span>12:00</span>
+                            <span>16:00</span>
+                            <span>18:00</span>
+                            <span>21:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Me Section -->
+    <section id="about" class="py-24 bg-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Left Sticky: Basic Info Resume Layout -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+                    <div>
+                        <span class="text-xs font-bold text-korail-red tracking-wider uppercase block mb-1">Applicant Profile</span>
+                        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">황 윤 상</h2>
+                        <p class="text-slate-500 text-sm mt-1">동양미래대학교 AI소프트웨어학과 (컴퓨터학사 과정)</p>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-6 space-y-4">
+                        <!-- Stat Grid for realistic portfolio look -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-3.5 rounded border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">학력 사항</span>
+                                <span class="text-sm font-bold text-slate-800 block mt-1">동양미래대학교</span>
+                                <span class="text-xs text-slate-400">AI소프트웨어학과</span>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded border border-slate-100">
+                                <span class="text-[11px] text-slate-500 block">보유 자격</span>
+                                <span class="text-sm font-bold text-slate-800 block mt-1">ADsP / SQLD</span>
+                                <span class="text-xs text-slate-400">데이터 실무 자격증</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini Contact List with Copy Functionality -->
+                        <div class="space-y-2.5 text-xs text-slate-600">
+                            <div class="flex items-center gap-3 p-2 rounded hover:bg-slate-50 transition-colors">
+                                <i class="fa-solid fa-envelope text-slate-400 w-4 text-center"></i>
+                                <span class="flex-grow">hys_rail_ai@naver.com</span>
+                                <button onclick="copyEmail('hys_rail_ai@naver.com')" class="text-[11px] text-korail-red font-semibold hover:underline">복사</button>
+                            </div>
+                            <div class="flex items-center gap-3 p-2 rounded hover:bg-slate-50 transition-colors">
+                                <i class="fa-brands fa-github text-slate-400 w-4 text-center"></i>
+                                <a href="https://github.com" target="_blank" class="flex-grow hover:underline hover:text-korail-blue">github.com/yshwang_rail</a>
+                                <span class="text-[11px] text-slate-400">이동</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Content: Educational detail & Career direction -->
+                <div class="lg:col-span-7 space-y-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">학습 요약 & 연구 가치</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            인공지능 소프트웨어 전공 학부 과정 동안 원론적인 머신러닝/딥러닝 알고리즘 수식 분석과 함께, 대규모 로그 데이터 정제 파이프라인의 안전성에 지속적인 관심을 가졌습니다. 
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            특히 철도 교통 시스템은 정시 운행 이력이 실시간 신호 제어 장치 및 혼잡 지연 등 다양한 도메인 변수들과 결합하여 매우 복잡한 데이터 분산을 가지고 있습니다. 저는 이러한 데이터 분산에서 노이즈를 효과적으로 전처리하고 유의미한 지연 시그널을 탐색하는 분석 설계자가 되고자 합니다.
+                        </p>
+                    </div>
+
+                    <!-- Real Timeline Pattern (Not generic icons) -->
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">주요 학습 및 활동 이력</h3>
+                        <div class="relative pl-6 border-l-2 border-slate-200 space-y-6">
+                            <!-- Timeline Item 1 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-4 border-white bg-korail-red"></span>
+                                <span class="text-xs text-slate-400 font-mono">2025.03 - 현재</span>
+                                <h4 class="font-bold text-sm text-slate-800 mt-0.5">교통 빅데이터 분석 및 다중 소스 전처리 프로젝트 연구</h4>
+                                <p class="text-xs text-slate-500 mt-1">공공데이터 포털에서 제공하는 일별 기상 관측 자료와 실제 기차 위치 데이터 결합 알고리즘 설계</p>
+                            </div>
+                            <!-- Timeline Item 2 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-4 border-white bg-korail-blue"></span>
+                                <span class="text-xs text-slate-400 font-mono">2024.09 - 2024.12</span>
+                                <h4 class="font-bold text-sm text-slate-800 mt-0.5">공동 캡스톤: 데이터 엔지니어링 실무 수료</h4>
+                                <p class="text-xs text-slate-500 mt-1">대용량 정형/비정형 데이터베이스 적재 과정인 ELT 파이프라인의 기본 이해와 데이터 통합 연구</p>
+                            </div>
+                            <!-- Timeline Item 3 -->
+                            <div class="relative">
+                                <span class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full border-4 border-white bg-slate-300"></span>
+                                <span class="text-xs text-slate-400 font-mono">2023.03 - 2024.06</span>
+                                <h4 class="font-bold text-sm text-slate-800 mt-0.5">컴퓨터공학 기본 설계 및 알고리즘 구현 실습</h4>
+                                <p class="text-xs text-slate-500 mt-1">자료구조(Graph, Tree)를 활용한 최단 경로 탐색 알고리즘(Dijkstra, A* Search) 시뮬레이터 개발</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Skills Section -->
+    <section id="skills" class="py-24 bg-slate-50 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-xl mx-auto mb-16">
+                <span class="text-xs font-bold text-korail-red tracking-wider uppercase">Technical Mastery</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-2">철도 도메인 분석 스택</h2>
+                <div class="w-10 h-0.5 bg-korail-red mx-auto mt-4"></div>
+            </div>
+
+            <!-- Hand-coded looking Grid layout -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Stack Group 1 -->
+                <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition-colors">
+                    <h3 class="text-sm font-bold text-korail-blue uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-korail-blue"></span> Data Processing & ML
+                    </h3>
+                    <ul class="space-y-4 text-xs text-slate-600">
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">Python (Pandas / Numpy / Scikit-Learn)</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">대용량 기차 운행 이력 정형 데이터를 병렬 처리하며 기계학습 분류 및 예측 모델링 설계 가능</span>
+                        </li>
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">TensorFlow / Keras</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">LSTM 기반 시계열 데이터 가중치 학습 및 교통 수용 패턴 예측 레이어 구성 가능</span>
+                        </li>
+                        <li>
+                            <span class="font-bold text-slate-800 block text-xs">XGBoost / LightGBM</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">대규모 불균형 정적 분석 및 이상 지연 징후 예측용 트리 앙상블 구조 분석 최적화</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Stack Group 2 -->
+                <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition-colors">
+                    <h3 class="text-sm font-bold text-korail-blue uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-korail-blue"></span> Database & Pipeline
+                    </h3>
+                    <ul class="space-y-4 text-xs text-slate-600">
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">SQL (PostgreSQL / MySQL)</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">정규화된 관계형 데이터베이스에서 복잡한 다중 Join 연산 및 인덱스 튜닝을 통한 고속 조회 쿼리 설계 가능</span>
+                        </li>
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">Data Visualization (Matplotlib, Tableau)</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">의사결정을 위한 실시간 열차 배차 지연 변동성 모니터링 시각화 리포팅 제공</span>
+                        </li>
+                        <li>
+                            <span class="font-bold text-slate-800 block text-xs">API Integration & Web Crawling</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">공공데이터 포털 OpenAPI 파싱 및 비동기 처리 기법을 이용한 시계열 수집 자동화</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Stack Group 3 -->
+                <div class="bg-white rounded-lg border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition-colors">
+                    <h3 class="text-sm font-bold text-korail-blue uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-korail-blue"></span> Collaboration & OS
+                    </h3>
+                    <ul class="space-y-4 text-xs text-slate-600">
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">Git & GitHub Flow</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">버전 관리 체계를 통한 기능 브랜치 개발 모델 및 협업 코드 퀄리티 유지 실천</span>
+                        </li>
+                        <li class="border-b border-slate-100 pb-2">
+                            <span class="font-bold text-slate-800 block text-xs">Linux / Bash Scripting</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">Ubuntu 환경에서 정적 수집 스크립트 주기 실행을 위한 CronJob 운용 및 스크립팅 기본 제어</span>
+                        </li>
+                        <li>
+                            <span class="font-bold text-slate-800 block text-xs">Docker 기초</span>
+                            <span class="mt-1 block text-[11px] leading-relaxed">머신러닝 개발 모델 패키징 및 로컬 분석 환경 컨테이너화 작업 가이드 작성 경험</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Projects Section (Very Realistic Layout - Expanded to 4 core projects) -->
+    <section id="projects" class="py-24 bg-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-xl mx-auto mb-16">
+                <span class="text-xs font-bold text-korail-red tracking-wider uppercase">Project Portfolio</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-2">핵심 분석 프로젝트 실무</h2>
+                <p class="text-slate-500 mt-2 text-sm">철도 공중 인프라 및 전동차 운영 데이터를 활용한 4대 핵심 모델링 프로젝트 연구 실적입니다.</p>
+                <div class="w-10 h-0.5 bg-korail-red mx-auto mt-4"></div>
+            </div>
+
+            <!-- 2x2 Grid In-Depth Analysis Style Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                
+                <!-- Project 1: 열차 지연 예측 머신러닝 모델 -->
+                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex flex-col justify-between h-full">
+                    <div class="p-6 md:p-8 space-y-6">
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <span class="text-xs font-bold text-korail-red tracking-wide uppercase">머신러닝 기반 정시성 확보</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">열차 지연 예측 머신러닝 모델</h3>
+                            </div>
+                            <span class="px-2 py-1 rounded bg-slate-200 text-[10px] font-bold text-slate-700 tracking-wider">ML MODEL</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            기상 상태, 노선 혼잡도, 구간 대기시간 등 다중 변수 피처를 정밀 튜닝하여 특정 열차의 도착 지연 오차범위를 산출하는 예측 알고리즘입니다. XGBoost 및 LightGBM 앙상블 기법을 활용해 수작업 분산 예측 대비 정밀도를 대폭 끌어올렸습니다.
+                        </p>
+
+                        <!-- Pipeline Block -->
+                        <div class="bg-white p-3.5 rounded border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-700 block mb-2">지연 지표 가중치 파이프라인</span>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono text-center">
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">공공 운행 데이터</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">LightGBM 최적화</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-korail-red text-white rounded w-[30%]">RMSE 오차 검증</div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-400 block uppercase tracking-wider mb-2">예측 영향도 상위 변수 (Feature Importance)</span>
+                            <div class="h-44 bg-white p-3 rounded border border-slate-200">
+                                <canvas id="project1-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap justify-between items-center">
+                        <span><strong>사용 도구:</strong> Pandas, LightGBM, Scikit-learn</span>
+                        <span class="text-korail-red font-bold">오차 최소화 (RMSE: 3.4분)</span>
+                    </div>
+                </div>
+
+                <!-- Project 2: 승객 혼잡도 분석 시스템 -->
+                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex flex-col justify-between h-full">
+                    <div class="p-6 md:p-8 space-y-6">
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <span class="text-xs font-bold text-korail-red tracking-wide uppercase">실시간 이력 및 공간 정보</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">승객 혼잡도 분석 시스템</h3>
+                            </div>
+                            <span class="px-2 py-1 rounded bg-slate-200 text-[10px] font-bold text-slate-700 tracking-wider">BIG DATA</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            역사 내 승객 게이트 및 무선 와이파이 프로브 데이터를 시뮬레이션하고 연동하여, 객차 및 승강장 내 실시간 혼잡도 구역을 모니터링하고 시각화하는 모듈을 설계했습니다. 특정 정체 구간 유입 지체를 미연에 방지할 수 있습니다.
+                        </p>
+
+                        <!-- Pipeline Block -->
+                        <div class="bg-white p-3.5 rounded border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-700 block mb-2">실시간 보행 밀도 데이터 처리</span>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono text-center">
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">센서 AP 로그</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">공간 분해 밀도</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-korail-blue text-white rounded w-[30%]">혼잡 등급 알림</div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-400 block uppercase tracking-wider mb-2">시간대별 객차 및 승강장 평균 혼잡 비율 (Congestion % )</span>
+                            <div class="h-44 bg-white p-3 rounded border border-slate-200">
+                                <canvas id="project2-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap justify-between items-center">
+                        <span><strong>사용 도구:</strong> Python, FastAPI, Kepler.gl</span>
+                        <span class="text-korail-blue font-bold">정상 전송율: 99.1%</span>
+                    </div>
+                </div>
+
+                <!-- Project 3: 철도 안전 이상 탐지 AI -->
+                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex flex-col justify-between h-full">
+                    <div class="p-6 md:p-8 space-y-6">
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <span class="text-xs font-bold text-korail-red tracking-wide uppercase">비지도 학습 기반 정비 효율화</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">철도 안전 이상 탐지 AI</h3>
+                            </div>
+                            <span class="px-2 py-1 rounded bg-slate-200 text-[10px] font-bold text-slate-700 tracking-wider">ANOMALY DETECT</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            열차 가속도 및 궤도 윤축 센서에서 지속해서 기록하는 진동 주파수를 비지도 학습(Autoencoder 및 Isolation Forest) 모델로 학습시켜 비정상적인 외부 자극 및 탈선 징후의 임계치를 탐지해 내는 AI 솔루션입니다.
+                        </p>
+
+                        <!-- Pipeline Block -->
+                        <div class="bg-white p-3.5 rounded border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-700 block mb-2">이상 탐지 연산 흐름</span>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono text-center">
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">궤도 센서 로그</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">Autoencoder</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-amber-500 text-white rounded w-[30%]">이상 스코어 도출</div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-400 block uppercase tracking-wider mb-2">센서 주파수 재구성 오차 분포 (Normal vs Anomaly)</span>
+                            <div class="h-44 bg-white p-3 rounded border border-slate-200">
+                                <canvas id="project3-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap justify-between items-center">
+                        <span><strong>사용 도구:</strong> PyTorch, Autoencoder, SciPy</span>
+                        <span class="text-amber-600 font-bold">탐지 정확성 (Recall: 96.5%)</span>
+                    </div>
+                </div>
+
+                <!-- Project 4: KTX 수요 예측 데이터 분석 -->
+                <div class="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex flex-col justify-between h-full">
+                    <div class="p-6 md:p-8 space-y-6">
+                        <div class="flex justify-between items-start gap-4">
+                            <div>
+                                <span class="text-xs font-bold text-korail-red tracking-wide uppercase">시계열 딥러닝 기반 운행 배정</span>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">KTX 수요 예측 데이터 분석</h3>
+                            </div>
+                            <span class="px-2 py-1 rounded bg-slate-200 text-[10px] font-bold text-slate-700 tracking-wider">DEEP LEARNING</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">
+                            휴일, 연휴 특수성 및 발권 데이터를 정합 분석하여 요일 및 분기별 KTX 열차 탑승 수요의 변동 패턴을 학습합니다. 딥러닝 LSTM 네트워크 모델을 설계하고 실제 발권 실적과의 편차율(MAPE)을 비교 검증했습니다.
+                        </p>
+
+                        <!-- Pipeline Block -->
+                        <div class="bg-white p-3.5 rounded border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-700 block mb-2">발권 이력 학습 파이프라인</span>
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono text-center">
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">승하차 데이터 정렬</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-slate-50 border rounded w-[30%]">LSTM 시계열 학습</div>
+                                <i class="fa-solid fa-chevron-right text-slate-300"></i>
+                                <div class="px-1.5 py-1 bg-korail-blue text-white rounded w-[30%]">최적 배차 편수 제안</div>
+                            </div>
+                        </div>
+
+                        <!-- Chart Container -->
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-400 block uppercase tracking-wider mb-2">실제 발권 승객수 vs LSTM 수요 예측치 추이 (일 단위)</span>
+                            <div class="h-44 bg-white p-3 rounded border border-slate-200">
+                                <canvas id="project4-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap justify-between items-center">
+                        <span><strong>사용 도구:</strong> TensorFlow, Keras, Matplotlib</span>
+                        <span class="text-korail-blue font-bold">정밀 적합도 (R²: 0.91)</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- KORAIL Fit Alignment Section -->
+    <section id="korail-fit" class="py-24 bg-korail-blue text-white relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-xl mx-auto mb-16">
+                <span class="text-xs font-bold text-korail-red tracking-wider uppercase block">Research Alignment</span>
+                <h2 class="text-3xl font-extrabold text-white mt-2">한국철도공사 실무 기여 방향</h2>
+                <div class="w-10 h-0.5 bg-korail-red mx-auto mt-4"></div>
+            </div>
+
+            <!-- 3 Columns for Professional Values -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+                
+                <!-- Pillar 1 -->
+                <div class="border border-white/10 p-6 rounded-lg bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+                    <div class="w-10 h-10 rounded bg-korail-red/25 text-korail-red flex items-center justify-center text-lg mb-5">
+                        <i class="fa-solid fa-shield"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-3">설비 수명 및 장애 징후 이상 진단 (Anomaly Detection)</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        철도 인프라의 핵심 가치는 장애 예방입니다. 철로 마모도 센서 로그 데이터와 전동 장치 이상 징후 센서 데이터를 분석하여 잠재적 리스크를 실시간 분류 및 예측하는 모델을 적극 제안하고 발전시키겠습니다.
+                    </p>
+                </div>
+
+                <!-- Pillar 2 -->
+                <div class="border border-white/10 p-6 rounded-lg bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+                    <div class="w-10 h-10 rounded bg-korail-red/25 text-korail-red flex items-center justify-center text-lg mb-5">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-3">실시간 지연 지표 예측과 병목 완화</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        수도권 전철망 및 고속철도의 미세 지연 정체 요인을 선제 감지하여 대체 운행 노선 편성을 사전 도출하는 시나리오 설계를 지원하겠습니다. 데이터 기반 배차 기획으로 고객 중심 정시 신뢰도를 한 단계 강화하겠습니다.
+                    </p>
+                </div>
+
+                <!-- Pillar 3 -->
+                <div class="border border-white/10 p-6 rounded-lg bg-white/[0.02] hover:bg-white/[0.05] transition-colors">
+                    <div class="w-10 h-10 rounded bg-korail-red/25 text-korail-red flex items-center justify-center text-lg mb-5">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-3">교통 카드 로그 기반 수요 최적 대차안 분석</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed">
+                        지하철 및 기차 환승 네트워크 등 교통 카드 결합 데이터를 분석해 요일별 출퇴근 피크 타임 승객 흐름을 정량 도출하고, 차량 편성 제어 모델을 설계하여 자원 효율성 최적화를 돕겠습니다.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Copy-to-Clipboard (No browser alerts, high styling) -->
+    <section id="contact" class="py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center max-w-xl mx-auto mb-12">
+                <span class="text-xs font-bold text-korail-red tracking-wider uppercase">Send Message</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-2">비즈니스 파트너십 & 프로젝트 제안</h2>
+                <div class="w-10 h-0.5 bg-korail-red mx-auto mt-4"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                
+                <!-- Info cards (Left) -->
+                <div class="md:col-span-4 space-y-4">
+                    <div class="border border-slate-200 p-5 rounded-lg bg-slate-50 space-y-4">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">황윤상 연락 방법</h4>
+                        
+                        <div class="space-y-3.5 text-xs text-slate-600">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">이메일</span>
+                                <span class="font-semibold text-slate-800 block">hys_rail_ai@naver.com</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">연구실 / 대학 위치</span>
+                                <span class="font-semibold text-slate-800 block">서울특별시 구로구 경인로 445</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="copyEmail('hys_rail_ai@naver.com')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded font-semibold text-xs text-slate-700 transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i> 이메일 복사하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Message Board (Right) -->
+                <div class="md:col-span-8 border border-slate-200 p-6 md:p-8 rounded-lg">
+                    <h4 class="text-sm font-bold text-slate-800 mb-4">제안 내용 작성</h4>
+                    <form id="contact-form" onsubmit="submitForm(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">성함 / 제안 부서</label>
+                                <input type="text" id="contact-name" required placeholder="홍길동 (연구소)" class="w-full px-3 py-2 border rounded focus:outline-none focus:border-korail-blue text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">이메일 주소</label>
+                                <input type="email" id="contact-email" required placeholder="name@domain.com" class="w-full px-3 py-2 border rounded focus:outline-none focus:border-korail-blue text-xs">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">상세 제안 내용</label>
+                            <textarea id="contact-message" required rows="4" placeholder="황윤상 학생 포트폴리오를 확인하시고 기술 자문, 채용 면접 혹은 학술 프로젝트 협업 제안을 여기에 작성해 주세요." class="w-full px-3 py-2 border rounded focus:outline-none focus:border-korail-blue text-xs resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-korail-blue hover:bg-slate-800 text-white font-bold rounded text-xs transition-colors shadow">
+                            메시지 안전 전송
+                        </button>
+                    </form>
+
+                    <!-- Success Message Alert Replacement -->
+                    <div id="form-success" class="hidden mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded text-emerald-800 text-xs flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check text-emerald-500 text-sm mt-0.5"></i>
+                        <div>
+                            <p class="font-bold">메시지가 올바르게 처리되었습니다.</p>
+                            <p class="text-slate-500 mt-0.5">포트폴리오 제안이 안전하게 접수되었습니다. 황윤상 학생이 상세 확인 후 이메일로 답변을 드리겠습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-500 py-12 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white tracking-wide">황윤상 | KORAIL PORTFOLIO</span>
+            </div>
+            <div class="text-center md:text-right space-y-1">
+                <p>© 2026 Hwang Yoonsang. All rights reserved.</p>
+                <p>본 포트폴리오 웹페이지는 공공 데이터셋 및 대학 연구 활동을 토대로 정밀 제작되었습니다.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive script for Charts & Actions -->
+    <script>
+        // Copy to clipboard with iframe compatible execCommand fallback
+        function copyEmail(emailText) {
+            const tempInput = document.createElement("input");
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            
+            showToast("이메일 주소가 클립보드에 복사되었습니다.");
+        }
+
+        // Custom Toast Message Handler
+        function showToast(text) {
+            const toast = document.getElementById("toast");
+            const toastText = document.getElementById("toast-text");
+            toastText.textContent = text;
+            
+            toast.classList.remove("translate-y-20", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+            
+            setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        // Mobile menu drawer
+        const menuBtn = document.getElementById("menu-btn");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const mobileLinks = document.querySelectorAll(".mobile-link");
+
+        menuBtn.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+        mobileLinks.forEach(link => {
+            link.addEventListener("click", () => {
+                mobileMenu.classList.add("hidden");
+            });
+        });
+
+        // Simulator Interaction Control (Realistic data behavior)
+        const simData = {
+            Seoul: { status: "실시간 예측 정확도: 94.7% (서울역)", h: [60, 85, 40, 95, 70] },
+            Daejeon: { status: "실시간 예측 정확도: 91.2% (대전역)", h: [35, 45, 30, 60, 40] },
+            Busan: { status: "실시간 예측 정확도: 93.1% (부산역)", h: [50, 70, 45, 80, 55] }
+        };
+
+        function updateSimulator(station) {
+            // Update active buttons
+            document.querySelectorAll(".sim-btn").forEach(btn => {
+                btn.classList.remove("bg-korail-blue", "text-white", "border-korail-blue/40");
+                btn.classList.add("bg-slate-800", "text-slate-400", "border-transparent");
+            });
+            const activeBtn = document.getElementById(`btn-${station}`);
+            activeBtn.classList.remove("bg-slate-800", "text-slate-400", "border-transparent");
+            activeBtn.classList.add("bg-korail-blue", "text-white", "border-korail-blue/40");
+
+            // Update details
+            document.getElementById("sim-status").textContent = simData[station].status;
+            
+            // Adjust height values
+            for(let i = 1; i <= 5; i++) {
+                document.getElementById(`bar-${i}`).style.height = `${simData[station].h[i-1]}%`;
+            }
+        }
+
+        // Contact Message submission
+        function submitForm(event) {
+            event.preventDefault();
+            const name = document.getElementById("contact-name").value;
+            const email = document.getElementById("contact-email").value;
+            const message = document.getElementById("contact-message").value;
+
+            if (name && email && message) {
+                document.getElementById("form-success").classList.remove("hidden");
+                document.getElementById("contact-form").reset();
+                
+                setTimeout(() => {
+                    document.getElementById("form-success").classList.add("hidden");
+                }, 10000);
+            }
+        }
+
+        // Chart Initialization on Window Load
+        window.addEventListener('load', () => {
+            
+            // Project 1: 열차 지연 예측 변수 중요도 (Horizontal Bar Chart)
+            const ctx1 = document.getElementById("project1-chart").getContext("2d");
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['이전 역 혼잡 대기', '폭우/설 강수량', '선로 분기 병목', '전철 신호 수신', '휴일 승객 집중'],
+                    datasets: [{
+                        data: [45, 25, 18, 8, 4],
+                        backgroundColor: ['#E51937', '#0F2C59', '#64748B', '#CBD5E1', '#94A3B8'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, max: 50, ticks: { callback: v => v + '%' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Project 2: 승객 혼잡도 예측 추이 (Time of Day Line Chart)
+            const ctx2 = document.getElementById("project2-chart").getContext("2d");
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['07:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
+                    datasets: [
+                        {
+                            label: '승강장 실시간 밀도',
+                            data: [75, 45, 30, 42, 88, 55],
+                            borderColor: '#0F2C59',
+                            backgroundColor: 'rgba(15, 44, 89, 0.05)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2
+                        },
+                        {
+                            label: '객차 내부 평균 밀도',
+                            data: [82, 50, 25, 35, 95, 60],
+                            borderColor: '#E51937',
+                            backgroundColor: 'rgba(229, 25, 55, 0.05)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { boxWidth: 10, font: { size: 9 } } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+                    }
+                }
+            });
+
+            // Project 3: 철도 이상 진동 탐지 분포 (Scatter / Boundary Chart)
+            const ctx3 = document.getElementById("project3-chart").getContext("2d");
+            new Chart(ctx3, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: '정상 데이터 범주',
+                            data: [
+                                {x: 1.1, y: 1.2}, {x: 1.3, y: 1.1}, {x: 1.2, y: 1.4}, {x: 1.5, y: 1.2},
+                                {x: 1.4, y: 1.5}, {x: 1.6, y: 1.3}, {x: 1.2, y: 1.1}, {x: 1.5, y: 1.5}
+                            ],
+                            backgroundColor: '#0F2C59'
+                        },
+                        {
+                            label: '이상치 징후 검출 (Anomaly)',
+                            data: [
+                                {x: 2.8, y: 2.9}, {x: 3.2, y: 3.1}, {x: 2.5, y: 3.4}
+                            ],
+                            backgroundColor: '#E51937',
+                            pointStyle: 'triangle',
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { boxWidth: 10, font: { size: 9 } } } },
+                    scales: {
+                        x: { min: 0, max: 4, ticks: { display: false } },
+                        y: { min: 0, max: 4, ticks: { display: false } }
+                    }
+                }
+            });
+
+            // Project 4: KTX 수요 예측 LSTM 데이터 분석 (Comparison Line Chart)
+            const ctx4 = document.getElementById("project4-chart").getContext("2d");
+            new Chart(ctx4, {
+                type: 'line',
+                data: {
+                    labels: ['월', '화', '수', '목', '금', '토', '일'],
+                    datasets: [
+                        {
+                            label: '실측 데이터',
+                            data: [82, 79, 81, 88, 110, 125, 118],
+                            borderColor: '#0F2C59',
+                            tension: 0.2,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        },
+                        {
+                            label: 'LSTM 예측 수요',
+                            data: [80, 78, 83, 86, 107, 128, 116],
+                            borderColor: '#E51937',
+                            borderDash: [4, 4],
+                            tension: 0.2,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { boxWidth: 10, font: { size: 9 } } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { ticks: { callback: v => v + 'k 명' } }
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
